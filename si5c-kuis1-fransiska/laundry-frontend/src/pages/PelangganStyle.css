@@ -1,0 +1,155 @@
+
+.pelanggan-page {
+  min-height: 85vh;
+  padding: 45px 30px;
+  background: linear-gradient(135deg, #eaf6ff, #f4f8ff);
+}
+
+.pelanggan-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.pelanggan-icon {
+  display: inline-flex;
+  width: 75px;
+  height: 75px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #d8efff;
+  font-size: 38px;
+}
+
+.pelanggan-heading h1 {
+  color: #176b9c;
+  font-size: 30px;
+  margin: 15px 0 8px;
+}
+
+.pelanggan-heading p {
+  color: #75899b;
+  font-size: 15px;
+}
+
+.pelanggan-card {
+  max-width: 1050px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border: 1px solid #e6edf4;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(42, 100, 140, 0.10);
+}
+
+.pelanggan-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.pelanggan-card-header h2 {
+  color: #263c50;
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.pelanggan-card-header p {
+  color: #8a9aaa;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pelanggan-count {
+  background: #e8f4ff;
+  color: #176b9c;
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pelanggan-table-wrapper {
+  overflow-x: auto;
+}
+
+.pelanggan-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pelanggan-table th {
+  background: #edf6fc;
+  color: #35617d;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.pelanggan-table td {
+  padding: 17px 16px;
+  border-bottom: 1px solid #edf1f5;
+  color: #526477;
+  font-size: 14px;
+}
+
+.pelanggan-table tbody tr:hover {
+  background: #f8fbfe;
+}
+
+.pelanggan-table .nama-pelanggan {
+  color: #176b9c;
+  font-weight: bold;
+}
+
+.pelanggan-status,
+.pelanggan-error {
+  text-align: center;
+  padding: 35px 15px;
+  color: #75899b;
+}
+
+.pelanggan-error {
+  color: #d94343;
+}
+
+.pelanggan-empty {
+  text-align: center;
+  padding: 40px 15px;
+}
+
+.pelanggan-empty span {
+  font-size: 45px;
+}
+
+.pelanggan-empty h3 {
+  color: #34495e;
+  margin-bottom: 8px;
+}
+
+.pelanggan-empty p {
+  color: #8a9aaa;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .pelanggan-page {
+    padding: 30px 15px;
+  }
+
+  .pelanggan-card {
+    padding: 20px;
+  }
+
+  .pelanggan-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pelanggan-heading h1 {
+    font-size: 24px;
+  }
+}

@@ -1,0 +1,161 @@
+
+.pesanan-page {
+  min-height: 85vh;
+  padding: 45px 30px;
+  background: linear-gradient(135deg, #eaf8ef, #f4fbf6);
+}
+
+.pesanan-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.pesanan-icon {
+  display: inline-flex;
+  width: 75px;
+  height: 75px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #dcf5e7;
+  font-size: 38px;
+}
+
+.pesanan-heading h1 {
+  color: #21834c;
+  font-size: 30px;
+  margin: 15px 0 8px;
+}
+
+.pesanan-heading p {
+  color: #758f7e;
+  font-size: 15px;
+}
+
+.pesanan-card {
+  max-width: 1050px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border: 1px solid #e2eee6;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(42, 140, 85, 0.09);
+}
+
+.pesanan-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.pesanan-card-header h2 {
+  color: #263c50;
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.pesanan-card-header p {
+  color: #8a9aaa;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pesanan-count {
+  background: #e8f8ee;
+  color: #21834c;
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pesanan-table-wrapper {
+  overflow-x: auto;
+}
+
+.pesanan-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.pesanan-table th {
+  background: #edf8f1;
+  color: #36734e;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.pesanan-table td {
+  padding: 17px 16px;
+  border-bottom: 1px solid #edf1f5;
+  color: #526477;
+  font-size: 14px;
+}
+
+.pesanan-table tbody tr:hover {
+  background: #f8fcf9;
+}
+
+.pesanan-table .nama-pemesan {
+  color: #21834c;
+  font-weight: bold;
+}
+
+.pesanan-table .harga-pesanan {
+  color: #21834c;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pesanan-status,
+.pesanan-error {
+  text-align: center;
+  padding: 35px 15px;
+  color: #75899b;
+}
+
+.pesanan-error {
+  color: #d94343;
+}
+
+.pesanan-empty {
+  text-align: center;
+  padding: 40px 15px;
+}
+
+.pesanan-empty span {
+  font-size: 45px;
+}
+
+.pesanan-empty h3 {
+  color: #34495e;
+  margin-bottom: 8px;
+}
+
+.pesanan-empty p {
+  color: #8a9aaa;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .pesanan-page {
+    padding: 30px 15px;
+  }
+
+  .pesanan-card {
+    padding: 20px;
+  }
+
+  .pesanan-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pesanan-heading h1 {
+    font-size: 24px;
+  }
+}
