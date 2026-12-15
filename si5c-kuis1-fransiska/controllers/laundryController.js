@@ -1,5 +1,12 @@
+const mongoose = require("mongoose");
 const Laundry = require("../models/laundryModel");
 const Pelanggan = require("../models/pelangganModel");
+
+const HARGA_LAYANAN = {
+    "Cuci Kering": 7000,
+    "Cuci Setrika": 10000,
+    "Setrika": 5000
+};
 
 // Menampilkan semua data laundry dengan filtering, pagination, sorting, dan projection
 const getAll = async (req, res, next) => {
@@ -93,14 +100,41 @@ const create = async (req, res, next) => {
             });
         }
 
+        if (!mongoose.Types.ObjectId.isValid(pelanggan)) {
+            return res.status(400).json({
+                message: "ID pelanggan tidak valid"
+            });
+        }
+
+        const hargaLayanan = HARGA_LAYANAN[jenisLayanan];
+        const beratNumerik = Number(berat);
+
+        if (
+            hargaLayanan == null ||
+            Number(hargaPerKg) !== hargaLayanan ||
+            !Number.isFinite(beratNumerik) ||
+            beratNumerik <= 0
+        ) {
+            return res.status(400).json({
+                message: "Jenis layanan, harga, atau berat tidak valid"
+            });
+        }
+
+        const pelangganAda = await Pelanggan.exists({ _id: pelanggan });
+        if (!pelangganAda) {
+            return res.status(404).json({
+                message: "Pelanggan tidak ditemukan"
+            });
+        }
+
         const data = await Laundry.create({
             pelanggan,
             layanan: {
                 jenisLayanan,
-                hargaPerKg
+                hargaPerKg: hargaLayanan
             },
-            berat,
-            totalHarga: hargaPerKg * berat
+            berat: beratNumerik,
+            totalHarga: Math.round(hargaLayanan * beratNumerik)
         });
 
         res.status(201).json(data);

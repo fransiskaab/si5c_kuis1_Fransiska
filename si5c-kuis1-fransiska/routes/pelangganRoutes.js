@@ -2,8 +2,9 @@ const express = require("express");
 const router = express.Router();
 
 const pelangganController = require("../controllers/pelangganController");
+const { requireAuth } = require("../middlewares/requireAuth");
 
-router.get("/", pelangganController.getAll);
-router.post("/", pelangganController.create);
+router.get("/", requireAuth, pelangganController.getAll);
+router.post("/", requireAuth, pelangganController.create);
 
 module.exports = router;

@@ -1,20 +1,24 @@
 
 import { useState } from 'react'
+import api from '../services/api'
 import './FormStyle.css'
 
-function Register() {
-  const [formData, setFormData] = useState({
-    namaPelanggan: '',
-    nomorTelepon: '',
-    alamat: {
-      jalan: '',
-      kota: '',
-      provinsi: '',
-    },
-  })
+const initialFormData = {
+  namaPelanggan: '',
+  nomorTelepon: '',
+  alamat: {
+    jalan: '',
+    kota: '',
+    provinsi: '',
+  },
+}
 
+function Register() {
+  const [formData, setFormData] = useState(initialFormData)
   const [errors, setErrors] = useState({})
   const [pesan, setPesan] = useState('')
+  const [tipePesan, setTipePesan] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -22,22 +26,24 @@ function Register() {
     if (name.startsWith('alamat.')) {
       const bagianAlamat = name.split('.')[1]
 
-      setFormData({
-        ...formData,
+      setFormData((prev) => ({
+        ...prev,
         alamat: {
-          ...formData.alamat,
+          ...prev.alamat,
           [bagianAlamat]: value,
         },
-      })
+      }))
     } else {
-      setFormData({
-        ...formData,
+      setFormData((prev) => ({
+        ...prev,
         [name]: value,
-      })
+      }))
     }
+
+    setPesan('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const newErrors = {}
@@ -46,7 +52,7 @@ function Register() {
       newErrors.namaPelanggan = 'Nama wajib diisi'
     }
 
-    if (!/^[0-9]{10,15}$/.test(formData.nomorTelepon)) {
+    if (!/^[0-9]{10,15}$/.test(formData.nomorTelepon.trim())) {
       newErrors.nomorTelepon = 'Nomor telepon harus 10-15 digit'
     }
 
@@ -63,12 +69,42 @@ function Register() {
     }
 
     setErrors(newErrors)
+    setPesan('')
 
     if (Object.keys(newErrors).length === 0) {
-      setPesan('Registrasi berhasil! Data pelanggan siap diproses.')
-      console.log('Data pelanggan:', formData)
-    } else {
-      setPesan('')
+      setIsSubmitting(true)
+
+      const alamat = [
+        formData.alamat.jalan,
+        formData.alamat.kota,
+        formData.alamat.provinsi,
+      ].map((bagian) => bagian.trim()).join(', ')
+
+      try {
+        const response = await api.post('/pelanggan', {
+          namaPelanggan: formData.namaPelanggan.trim(),
+          nomorTelepon: formData.nomorTelepon.trim(),
+          alamat,
+        })
+
+        if (response.status !== 201 || !response.data?._id) {
+          throw new Error('Server belum mengonfirmasi penyimpanan pelanggan.')
+        }
+
+        setPesan('Registrasi berhasil! Data pelanggan sudah tersimpan.')
+        setTipePesan('success')
+        setFormData(initialFormData)
+        setErrors({})
+      } catch (error) {
+        setPesan(
+          error.response?.data?.message ||
+            error.message ||
+            'Gagal menyimpan data pelanggan. Periksa koneksi backend, lalu coba lagi.',
+        )
+        setTipePesan('error')
+      } finally {
+        setIsSubmitting(false)
+      }
     }
   }
 
@@ -157,15 +193,18 @@ function Register() {
             )}
           </div>
 
-          <button type="submit" className="submit-button">
-            Daftarkan Pelanggan →
+          <button type="submit" className="submit-button" disabled={isSubmitting}>
+            {isSubmitting ? 'Menyimpan...' : 'Daftarkan Pelanggan →'}
           </button>
         </form>
 
-        {pesan && (
-          <div className="success-message">
+        {pesan && tipePesan === 'success' && (
+          <div className="success-message" role="status">
             ✓ {pesan}
           </div>
+        )}
+        {pesan && tipePesan === 'error' && (
+          <p className="error-text" role="alert">{pesan}</p>
         )}
       </div>
     </main>

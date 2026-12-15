@@ -6,6 +6,7 @@ const cors = require("cors");
 
 const laundryRoutes = require("./routes/laundryRoutes");
 const pelangganRoutes = require("./routes/pelangganRoutes");
+const authRoutes = require("./routes/authRoutes");
 const logger = require("./middlewares/logger");
 const {
     notFound,
@@ -14,12 +15,19 @@ const {
 
 const app = express();
 
-app.use(cors());
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error("JWT_SECRET harus diatur di environment backend dan memiliki minimal 32 karakter");
+}
+
+app.use(cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173"
+}));
 app.use(express.json());
 app.use(logger);
 
 app.use("/laundry", laundryRoutes);
 app.use("/pelanggan", pelangganRoutes);
+app.use("/auth", authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,32 +1,69 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import api from '../services/api'
 import './FormStyle.css'
 
-function FormPesanan() {
-  const [formData, setFormData] = useState({
-    namaPelanggan: '',
-    layanan: {
-      jenisLayanan: '',
-      hargaPerKg: 0,
-    },
-    berat: '',
-    totalHarga: 0,
-  })
+const HARGA_LAYANAN = {
+  'Cuci Kering': 7000,
+  'Cuci Setrika': 10000,
+  Setrika: 5000,
+}
 
+const initialFormData = {
+  pelanggan: '',
+  layanan: {
+    jenisLayanan: '',
+    hargaPerKg: 0,
+  },
+  berat: '',
+  totalHarga: 0,
+}
+
+function FormPesanan() {
+  const [formData, setFormData] = useState(initialFormData)
+  const [pelanggan, setPelanggan] = useState([])
+  const [loadingPelanggan, setLoadingPelanggan] = useState(true)
+  const [errorPelanggan, setErrorPelanggan] = useState('')
   const [errors, setErrors] = useState({})
   const [pesan, setPesan] = useState('')
+  const [tipePesan, setTipePesan] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    let masihAktif = true
+
+    const ambilPelanggan = async () => {
+      try {
+        const response = await api.get('/pelanggan')
+        if (masihAktif) {
+          setPelanggan(Array.isArray(response.data) ? response.data : [])
+        }
+      } catch (error) {
+        if (masihAktif) {
+          setErrorPelanggan(
+            error.response?.data?.message ||
+              'Gagal mengambil daftar pelanggan. Pastikan backend berjalan.',
+          )
+        }
+      } finally {
+        if (masihAktif) {
+          setLoadingPelanggan(false)
+        }
+      }
+    }
+
+    ambilPelanggan()
+
+    return () => {
+      masihAktif = false
+    }
+  }, [])
 
   const handleChange = (e) => {
     const { name, value } = e.target
 
     if (name === 'jenisLayanan') {
-      const harga = {
-        'Cuci Kering': 7000,
-        'Cuci Setrika': 10000,
-        'Setrika': 5000,
-      }
-
-      const hargaPerKg = harga[value] || 0
+      const hargaPerKg = HARGA_LAYANAN[value] || 0
 
       setFormData((prev) => ({
         ...prev,
@@ -40,7 +77,7 @@ function FormPesanan() {
       setFormData((prev) => ({
         ...prev,
         berat: value,
-        totalHarga: Number(value) * prev.layanan.hargaPerKg,
+        totalHarga: Math.round(Number(value) * prev.layanan.hargaPerKg),
       }))
     } else {
       setFormData((prev) => ({
@@ -48,32 +85,60 @@ function FormPesanan() {
         [name]: value,
       }))
     }
+
+    setPesan('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const newErrors = {}
 
-    if (!formData.namaPelanggan.trim()) {
-      newErrors.namaPelanggan = 'Nama pelanggan wajib diisi'
+    if (!formData.pelanggan) {
+      newErrors.pelanggan = 'Pilih pelanggan'
     }
 
-    if (!formData.layanan.jenisLayanan) {
+    if (!HARGA_LAYANAN[formData.layanan.jenisLayanan]) {
       newErrors.jenisLayanan = 'Pilih jenis layanan'
     }
 
-    if (!formData.berat || Number(formData.berat) <= 0) {
+    const berat = Number(formData.berat)
+    if (!formData.berat || !Number.isFinite(berat) || berat <= 0) {
       newErrors.berat = 'Berat harus lebih dari 0 kg'
     }
 
     setErrors(newErrors)
+    setPesan('')
 
     if (Object.keys(newErrors).length === 0) {
-      setPesan('Pesanan berhasil divalidasi dan siap diproses!')
-      console.log('Data pesanan:', formData)
-    } else {
-      setPesan('')
+      setIsSubmitting(true)
+
+      try {
+        const response = await api.post('/laundry', {
+          pelanggan: formData.pelanggan,
+          jenisLayanan: formData.layanan.jenisLayanan,
+          hargaPerKg: formData.layanan.hargaPerKg,
+          berat,
+        })
+
+        if (response.status !== 201 || !response.data?._id) {
+          throw new Error('Server belum mengonfirmasi penyimpanan pesanan.')
+        }
+
+        setPesan('Pesanan berhasil disimpan ke database.')
+        setTipePesan('success')
+        setFormData(initialFormData)
+        setErrors({})
+      } catch (error) {
+        setPesan(
+          error.response?.data?.message ||
+            error.message ||
+            'Gagal menyimpan pesanan. Periksa koneksi backend, lalu coba lagi.',
+        )
+        setTipePesan('error')
+      } finally {
+        setIsSubmitting(false)
+      }
     }
   }
 
@@ -93,16 +158,32 @@ function FormPesanan() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Nama Pelanggan</label>
-            <input
-              type="text"
-              name="namaPelanggan"
-              placeholder="Masukkan nama pelanggan"
-              value={formData.namaPelanggan}
+            <label htmlFor="pelanggan">Nama Pelanggan</label>
+            <select
+              id="pelanggan"
+              name="pelanggan"
+              value={formData.pelanggan}
               onChange={handleChange}
-            />
-            {errors.namaPelanggan && (
-              <p className="error-text">{errors.namaPelanggan}</p>
+              disabled={loadingPelanggan || pelanggan.length === 0}
+            >
+              <option value="">
+                {loadingPelanggan
+                  ? 'Memuat daftar pelanggan...'
+                  : pelanggan.length === 0
+                    ? 'Belum ada pelanggan'
+                    : 'Pilih pelanggan'}
+              </option>
+              {pelanggan.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.namaPelanggan} — {item.nomorTelepon}
+                </option>
+              ))}
+            </select>
+            {errorPelanggan && (
+              <p className="error-text" role="alert">{errorPelanggan}</p>
+            )}
+            {errors.pelanggan && (
+              <p className="error-text">{errors.pelanggan}</p>
             )}
           </div>
 
@@ -114,9 +195,11 @@ function FormPesanan() {
               onChange={handleChange}
             >
               <option value="">Pilih jenis layanan</option>
-              <option value="Cuci Kering">Cuci Kering</option>
-              <option value="Cuci Setrika">Cuci Setrika</option>
-              <option value="Setrika">Setrika</option>
+              {Object.entries(HARGA_LAYANAN).map(([namaLayanan]) => (
+                <option key={namaLayanan} value={namaLayanan}>
+                  {namaLayanan}
+                </option>
+              ))}
             </select>
             {errors.jenisLayanan && (
               <p className="error-text">{errors.jenisLayanan}</p>
@@ -169,15 +252,22 @@ function FormPesanan() {
             </div>
           </div>
 
-          <button type="submit" className="submit-button order-button">
-            Simpan Pesanan →
+          <button
+            type="submit"
+            className="submit-button order-button"
+            disabled={isSubmitting || loadingPelanggan || pelanggan.length === 0}
+          >
+            {isSubmitting ? 'Menyimpan...' : 'Simpan Pesanan →'}
           </button>
         </form>
 
-        {pesan && (
-          <div className="success-message">
+        {pesan && tipePesan === 'success' && (
+          <div className="success-message" role="status">
             ✓ {pesan}
           </div>
+        )}
+        {pesan && tipePesan === 'error' && (
+          <p className="error-text" role="alert">{pesan}</p>
         )}
       </div>
     </main>

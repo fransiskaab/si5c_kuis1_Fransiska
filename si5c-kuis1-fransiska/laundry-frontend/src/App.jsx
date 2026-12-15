@@ -1,9 +1,14 @@
 
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, Navigate, Outlet } from 'react-router-dom'
 import Pelanggan from './pages/Pelanggan'
 import Pesanan from './pages/Pesanan'
 import Register from './pages/Register'
 import FormPesanan from './pages/FormPesanan'
+import Login from './pages/Login'
+import RegisterAccount from './pages/RegisterAccount'
+import RequireAuth from './components/RequireAuth'
+import { AuthProvider } from './services/AuthContext'
+import { useAuth } from './services/authState'
 import './App.css'
 
 
@@ -51,9 +56,11 @@ function Home() {
 }
 
 
-function App() {
+function ApplicationLayout() {
+  const { user, logout } = useAuth()
+
   return (
-    <BrowserRouter>
+    <>
       <nav className="navbar">
         <Link to="/" className="brand">LaundryKu</Link>
 
@@ -63,21 +70,38 @@ function App() {
           <Link to="/form-pesanan">Buat Pesanan</Link>
           <Link to="/pelanggan">Pelanggan</Link>
           <Link to="/pesanan">Pesanan</Link>
+          {user?.role === 'admin' && <span>Admin</span>}
+          <button type="button" onClick={logout}>Logout</button>
         </div>
       </nav>
 
       <div className="npm-info">
         NPM: 2428240154
       </div>
+      <Outlet />
+    </>
+  )
+}
 
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/pelanggan" element={<Pelanggan />} />
-        <Route path="/pesanan" element={<Pesanan />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/form-pesanan" element={<FormPesanan />} />
-      </Routes>
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/daftar-akun" element={<RegisterAccount />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/" element={<ApplicationLayout />}>
+              <Route index element={<Home />} />
+              <Route path="pelanggan" element={<Pelanggan />} />
+              <Route path="pesanan" element={<Pesanan />} />
+              <Route path="register" element={<Register />} />
+              <Route path="form-pesanan" element={<FormPesanan />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

@@ -13,7 +13,7 @@ function Pelanggan() {
       try {
         const response = await api.get('/pelanggan')
         setPelanggan(response.data)
-      } catch (err) {
+      } catch {
         setError('Gagal mengambil data pelanggan. Pastikan backend berjalan.')
       } finally {
         setLoading(false)
