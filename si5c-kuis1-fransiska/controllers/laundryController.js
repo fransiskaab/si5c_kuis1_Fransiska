@@ -1,14 +1,10 @@
+
 const mongoose = require("mongoose");
 const Laundry = require("../models/laundryModel");
 const Pelanggan = require("../models/pelangganModel");
+const Layanan = require("../models/layananModel");
 
-const HARGA_LAYANAN = {
-    "Cuci Kering": 7000,
-    "Cuci Setrika": 10000,
-    "Setrika": 5000
-};
-
-// Menampilkan semua data laundry dengan filtering, pagination, sorting, dan projection
+// Menampilkan semua data laundry
 const getAll = async (req, res, next) => {
     try {
         const filter = {};
@@ -60,7 +56,6 @@ const getAll = async (req, res, next) => {
             totalHalaman: Math.ceil(totalData / limit),
             data: data
         });
-
     } catch (error) {
         next(error);
     }
@@ -84,17 +79,12 @@ const getById = async (req, res, next) => {
     }
 };
 
-// Menambahkan data laundry
+// Menambahkan data laundry dengan harga dari collection Layanan
 const create = async (req, res, next) => {
     try {
-        const {
-            pelanggan,
-            jenisLayanan,
-            hargaPerKg,
-            berat
-        } = req.body;
+        const { pelanggan, jenisLayanan, berat } = req.body;
 
-        if (!pelanggan || !jenisLayanan || hargaPerKg == null || berat == null) {
+        if (!pelanggan || !jenisLayanan || berat == null) {
             return res.status(400).json({
                 message: "Data laundry belum lengkap"
             });
@@ -106,21 +96,28 @@ const create = async (req, res, next) => {
             });
         }
 
-        const hargaLayanan = HARGA_LAYANAN[jenisLayanan];
         const beratNumerik = Number(berat);
 
-        if (
-            hargaLayanan == null ||
-            Number(hargaPerKg) !== hargaLayanan ||
-            !Number.isFinite(beratNumerik) ||
-            beratNumerik <= 0
-        ) {
+        if (!Number.isFinite(beratNumerik) || beratNumerik <= 0) {
             return res.status(400).json({
-                message: "Jenis layanan, harga, atau berat tidak valid"
+                message: "Berat harus lebih dari 0"
             });
         }
 
-        const pelangganAda = await Pelanggan.exists({ _id: pelanggan });
+        const layanan = await Layanan.findOne({
+            namaLayanan: jenisLayanan
+        });
+
+        if (!layanan) {
+            return res.status(404).json({
+                message: "Layanan tidak ditemukan"
+            });
+        }
+
+        const pelangganAda = await Pelanggan.exists({
+            _id: pelanggan
+        });
+
         if (!pelangganAda) {
             return res.status(404).json({
                 message: "Pelanggan tidak ditemukan"
@@ -130,11 +127,13 @@ const create = async (req, res, next) => {
         const data = await Laundry.create({
             pelanggan,
             layanan: {
-                jenisLayanan,
-                hargaPerKg: hargaLayanan
+                jenisLayanan: layanan.namaLayanan,
+                hargaPerKg: layanan.hargaPerKg
             },
             berat: beratNumerik,
-            totalHarga: Math.round(hargaLayanan * beratNumerik)
+            totalHarga: Math.round(
+                layanan.hargaPerKg * beratNumerik
+            )
         });
 
         res.status(201).json(data);
@@ -143,19 +142,48 @@ const create = async (req, res, next) => {
     }
 };
 
-// Mengubah data laundry
+// Mengubah data laundry dengan harga dari collection Layanan
 const update = async (req, res, next) => {
     try {
-        const {
-            pelanggan,
-            jenisLayanan,
-            hargaPerKg,
-            berat
-        } = req.body;
+        const { pelanggan, jenisLayanan, berat } = req.body;
 
-        if (!pelanggan || !jenisLayanan || hargaPerKg == null || berat == null) {
+        if (!pelanggan || !jenisLayanan || berat == null) {
             return res.status(400).json({
                 message: "Data laundry belum lengkap"
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(pelanggan)) {
+            return res.status(400).json({
+                message: "ID pelanggan tidak valid"
+            });
+        }
+
+        const beratNumerik = Number(berat);
+
+        if (!Number.isFinite(beratNumerik) || beratNumerik <= 0) {
+            return res.status(400).json({
+                message: "Berat harus lebih dari 0"
+            });
+        }
+
+        const layanan = await Layanan.findOne({
+            namaLayanan: jenisLayanan
+        });
+
+        if (!layanan) {
+            return res.status(404).json({
+                message: "Layanan tidak ditemukan"
+            });
+        }
+
+        const pelangganAda = await Pelanggan.exists({
+            _id: pelanggan
+        });
+
+        if (!pelangganAda) {
+            return res.status(404).json({
+                message: "Pelanggan tidak ditemukan"
             });
         }
 
@@ -164,11 +192,13 @@ const update = async (req, res, next) => {
             {
                 pelanggan,
                 layanan: {
-                    jenisLayanan,
-                    hargaPerKg
+                    jenisLayanan: layanan.namaLayanan,
+                    hargaPerKg: layanan.hargaPerKg
                 },
-                berat,
-                totalHarga: hargaPerKg * berat
+                berat: beratNumerik,
+                totalHarga: Math.round(
+                    layanan.hargaPerKg * beratNumerik
+                )
             },
             {
                 new: true,

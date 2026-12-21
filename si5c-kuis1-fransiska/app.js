@@ -7,6 +7,7 @@ const cors = require("cors");
 const laundryRoutes = require("./routes/laundryRoutes");
 const pelangganRoutes = require("./routes/pelangganRoutes");
 const authRoutes = require("./routes/authRoutes");
+const layananRoutes = require("./routes/layananRoutes");
 const logger = require("./middlewares/logger");
 const {
     notFound,
@@ -28,6 +29,7 @@ app.use(logger);
 app.use("/laundry", laundryRoutes);
 app.use("/pelanggan", pelangganRoutes);
 app.use("/auth", authRoutes);
+app.use("/layanan", layananRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
