@@ -1,16 +1,11 @@
-
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import api from '../services/api'
 import './FormStyle.css'
 
-const HARGA_LAYANAN = {
-  'Cuci Kering': 7000,
-  'Cuci Setrika': 10000,
-  Setrika: 5000,
-}
-
 const initialFormData = {
   pelanggan: '',
+  layananId: '',
   layanan: {
     jenisLayanan: '',
     hargaPerKg: 0,
@@ -22,8 +17,11 @@ const initialFormData = {
 function FormPesanan() {
   const [formData, setFormData] = useState(initialFormData)
   const [pelanggan, setPelanggan] = useState([])
+  const [layananList, setLayananList] = useState([])
   const [loadingPelanggan, setLoadingPelanggan] = useState(true)
+  const [loadingLayanan, setLoadingLayanan] = useState(true)
   const [errorPelanggan, setErrorPelanggan] = useState('')
+  const [errorLayanan, setErrorLayanan] = useState('')
   const [errors, setErrors] = useState({})
   const [pesan, setPesan] = useState('')
   const [tipePesan, setTipePesan] = useState('')
@@ -52,7 +50,28 @@ function FormPesanan() {
       }
     }
 
+    const ambilLayanan = async () => {
+      try {
+        const response = await api.get('/layanan')
+        if (masihAktif) {
+          setLayananList(Array.isArray(response.data) ? response.data : [])
+        }
+      } catch (error) {
+        if (masihAktif) {
+          setErrorLayanan(
+            error.response?.data?.message ||
+              'Gagal mengambil daftar layanan. Pastikan backend berjalan.',
+          )
+        }
+      } finally {
+        if (masihAktif) {
+          setLoadingLayanan(false)
+        }
+      }
+    }
+
     ambilPelanggan()
+    ambilLayanan()
 
     return () => {
       masihAktif = false
@@ -62,22 +81,25 @@ function FormPesanan() {
   const handleChange = (e) => {
     const { name, value } = e.target
 
-    if (name === 'jenisLayanan') {
-      const hargaPerKg = HARGA_LAYANAN[value] || 0
+    if (name === 'layananId') {
+      const selectedLayanan = layananList.find((item) => item._id === value)
+      const hargaPerKg = selectedLayanan ? Number(selectedLayanan.hargaPerKg) : 0
+      const jenisLayanan = selectedLayanan ? selectedLayanan.namaLayanan : ''
 
       setFormData((prev) => ({
         ...prev,
+        layananId: value,
         layanan: {
-          jenisLayanan: value,
+          jenisLayanan,
           hargaPerKg,
         },
-        totalHarga: Number(prev.berat) * hargaPerKg,
+        totalHarga: Math.round(Number(prev.berat || 0) * hargaPerKg),
       }))
     } else if (name === 'berat') {
       setFormData((prev) => ({
         ...prev,
         berat: value,
-        totalHarga: Math.round(Number(value) * prev.layanan.hargaPerKg),
+        totalHarga: Math.round(Number(value || 0) * prev.layanan.hargaPerKg),
       }))
     } else {
       setFormData((prev) => ({
@@ -98,8 +120,8 @@ function FormPesanan() {
       newErrors.pelanggan = 'Pilih pelanggan'
     }
 
-    if (!HARGA_LAYANAN[formData.layanan.jenisLayanan]) {
-      newErrors.jenisLayanan = 'Pilih jenis layanan'
+    if (!formData.layananId || !formData.layanan.jenisLayanan) {
+      newErrors.layananId = 'Pilih jenis layanan'
     }
 
     const berat = Number(formData.berat)
@@ -116,8 +138,8 @@ function FormPesanan() {
       try {
         const response = await api.post('/laundry', {
           pelanggan: formData.pelanggan,
+          layananId: formData.layananId,
           jenisLayanan: formData.layanan.jenisLayanan,
-          hargaPerKg: formData.layanan.hargaPerKg,
           berat,
         })
 
@@ -188,27 +210,45 @@ function FormPesanan() {
           </div>
 
           <div className="form-group">
-            <label>Jenis Layanan</label>
+            <label htmlFor="layananId">Jenis Layanan</label>
             <select
-              name="jenisLayanan"
-              value={formData.layanan.jenisLayanan}
+              id="layananId"
+              name="layananId"
+              value={formData.layananId}
               onChange={handleChange}
+              disabled={loadingLayanan || layananList.length === 0}
             >
-              <option value="">Pilih jenis layanan</option>
-              {Object.entries(HARGA_LAYANAN).map(([namaLayanan]) => (
-                <option key={namaLayanan} value={namaLayanan}>
-                  {namaLayanan}
+              <option value="">
+                {loadingLayanan
+                  ? 'Memuat daftar layanan...'
+                  : layananList.length === 0
+                    ? 'Belum ada layanan'
+                    : 'Pilih jenis layanan'}
+              </option>
+              {layananList.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.namaLayanan} — Rp {Number(item.hargaPerKg).toLocaleString('id-ID')}/kg
                 </option>
               ))}
             </select>
-            {errors.jenisLayanan && (
-              <p className="error-text">{errors.jenisLayanan}</p>
+            {!loadingLayanan && layananList.length === 0 && !errorLayanan && (
+              <p className="error-text">
+                Belum ada data layanan. Tambahkan dulu di halaman{' '}
+                <Link to="/layanan">Layanan</Link>.
+              </p>
+            )}
+            {errorLayanan && (
+              <p className="error-text" role="alert">{errorLayanan}</p>
+            )}
+            {errors.layananId && (
+              <p className="error-text">{errors.layananId}</p>
             )}
           </div>
 
           <div className="form-group">
-            <label>Berat Laundry (kg)</label>
+            <label htmlFor="berat">Berat Laundry (kg)</label>
             <input
+              id="berat"
               type="number"
               name="berat"
               placeholder="Contoh: 3"
@@ -227,9 +267,7 @@ function FormPesanan() {
 
             <div className="price-row">
               <span>Jenis layanan</span>
-              <strong>
-                {formData.layanan.jenisLayanan || '-'}
-              </strong>
+              <strong>{formData.layanan.jenisLayanan || '-'}</strong>
             </div>
 
             <div className="price-row">
@@ -255,7 +293,13 @@ function FormPesanan() {
           <button
             type="submit"
             className="submit-button order-button"
-            disabled={isSubmitting || loadingPelanggan || pelanggan.length === 0}
+            disabled={
+              isSubmitting ||
+              loadingPelanggan ||
+              loadingLayanan ||
+              pelanggan.length === 0 ||
+              layananList.length === 0
+            }
           >
             {isSubmitting ? 'Menyimpan...' : 'Simpan Pesanan →'}
           </button>

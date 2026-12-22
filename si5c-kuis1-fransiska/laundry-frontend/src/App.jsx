@@ -1,7 +1,7 @@
-
 import { BrowserRouter, Routes, Route, Link, Navigate, Outlet } from 'react-router-dom'
 import Pelanggan from './pages/Pelanggan'
 import Pesanan from './pages/Pesanan'
+import Layanan from './pages/Layanan'
 import Register from './pages/Register'
 import FormPesanan from './pages/FormPesanan'
 import Login from './pages/Login'
@@ -10,7 +10,6 @@ import RequireAuth from './components/RequireAuth'
 import { AuthProvider } from './services/AuthContext'
 import { useAuth } from './services/authState'
 import './App.css'
-
 
 function Home() {
   return (
@@ -37,6 +36,13 @@ function Home() {
           <strong>Buka Halaman →</strong>
         </Link>
 
+        <Link to="/layanan" className="menu-card blue">
+          <span>🧼</span>
+          <h3>Data Layanan</h3>
+          <p>Kelola jenis layanan &amp; tarif per kg</p>
+          <strong>Buka Halaman →</strong>
+        </Link>
+
         <Link to="/pelanggan" className="menu-card orange">
           <span>👥</span>
           <h3>Data Pelanggan</h3>
@@ -55,7 +61,6 @@ function Home() {
   )
 }
 
-
 function ApplicationLayout() {
   const { user, logout } = useAuth()
 
@@ -68,6 +73,7 @@ function ApplicationLayout() {
           <Link to="/">Beranda</Link>
           <Link to="/register">Register</Link>
           <Link to="/form-pesanan">Buat Pesanan</Link>
+          <Link to="/layanan">Layanan</Link>
           <Link to="/pelanggan">Pelanggan</Link>
           <Link to="/pesanan">Pesanan</Link>
           {user?.role === 'admin' && <span>Admin</span>}
@@ -95,6 +101,7 @@ function App() {
               <Route index element={<Home />} />
               <Route path="pelanggan" element={<Pelanggan />} />
               <Route path="pesanan" element={<Pesanan />} />
+              <Route path="layanan" element={<Layanan />} />
               <Route path="register" element={<Register />} />
               <Route path="form-pesanan" element={<FormPesanan />} />
             </Route>

@@ -1,7 +1,11 @@
 const mongoose = require("mongoose");
 
-// Schema untuk Embedding informasi layanan
+// Schema untuk Embedding informasi layanan + referensi ObjectId ke collection Layanan
 const layananSchema = new mongoose.Schema({
+    layananId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Layanan"
+    },
     jenisLayanan: {
         type: String,
         required: true
