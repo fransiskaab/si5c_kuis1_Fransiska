@@ -14,12 +14,12 @@
       rel="stylesheet"
     />
 
-    <!-- Tema LaundryKu Opsi 2 (Edisi Ilustrasi Lengkap) -->
+    <!-- Tema LaundryKu Opsi 2 (Edisi Ilustrasi Lengkap + Form Rapi) -->
     <style>
       :root {
         --bg-sky: #f0f9ff;
-        --surface-glass: rgba(255, 255, 255, 0.86);
-        --surface-strong: rgba(255, 255, 255, 0.93);
+        --surface-glass: rgba(255, 255, 255, 0.88);
+        --surface-strong: rgba(255, 255, 255, 0.94);
         --border-soft: #cfe8f7;
         --primary: #0284c7;
         --primary-dark: #0369a1;
@@ -59,7 +59,7 @@
         background: transparent !important;
       }
 
-      /* === NAVBAR OPSI 2 === */
+      /* === NAVBAR 1 BARIS RAPI === */
       .lk-navbar {
         position: sticky;
         top: 0;
@@ -67,10 +67,10 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 14px;
-        padding: 12px 32px;
-        background: rgba(255, 255, 255, 0.86);
+        flex-wrap: nowrap;
+        gap: 12px;
+        padding: 10px 24px;
+        background: rgba(255, 255, 255, 0.9);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
         border-bottom: 1px solid var(--border-soft);
@@ -80,41 +80,44 @@
       .lk-brand {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         text-decoration: none;
         color: var(--text-main);
         font-weight: 800;
-        font-size: 1.2rem;
+        font-size: 1.12rem;
         letter-spacing: -0.02em;
+        white-space: nowrap;
       }
 
       .lk-brand-badge {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
         background: #e0f2fe;
         color: var(--primary);
         border: 1px solid #bae6fd;
+        flex-shrink: 0;
       }
 
       .lk-nav-links {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
+        gap: 4px;
+        flex-wrap: nowrap;
       }
 
       .lk-nav-links a {
         position: relative;
         color: var(--text-muted);
         font-weight: 600;
-        font-size: 0.9rem;
-        padding: 8px 12px;
-        border-radius: 10px;
+        font-size: 0.86rem;
+        padding: 7px 10px;
+        border-radius: 9px;
         text-decoration: none;
+        white-space: nowrap;
         transition: color 0.2s ease, background-color 0.2s ease;
       }
 
@@ -132,8 +135,8 @@
       .lk-nav-links a.active::after {
         content: '';
         position: absolute;
-        left: 12px;
-        right: 12px;
+        left: 10px;
+        right: 10px;
         bottom: 2px;
         height: 2.5px;
         border-radius: 999px;
@@ -143,8 +146,8 @@
       .lk-nav-right {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
+        flex-shrink: 0;
       }
 
       .lk-role-pill {
@@ -152,19 +155,21 @@
         color: var(--primary);
         border: 1px solid #bae6fd;
         font-weight: 700;
-        font-size: 0.78rem;
-        padding: 5px 12px;
+        font-size: 0.76rem;
+        padding: 4px 10px;
         border-radius: 999px;
+        white-space: nowrap;
       }
 
       .lk-npm-pill {
         color: var(--text-muted);
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 600;
-        padding: 5px 10px;
+        padding: 4px 10px;
         border-radius: 999px;
         background: rgba(241, 245, 249, 0.85);
         border: 1px solid #e2e8f0;
+        white-space: nowrap;
       }
 
       .lk-logout-btn {
@@ -173,10 +178,11 @@
         border: 1px solid #fecaca;
         font-family: inherit;
         font-weight: 600;
-        font-size: 0.84rem;
-        padding: 6px 14px;
-        border-radius: 10px;
+        font-size: 0.8rem;
+        padding: 5px 12px;
+        border-radius: 9px;
         cursor: pointer;
+        white-space: nowrap;
         transition: background-color 0.2s ease;
       }
 
@@ -184,17 +190,31 @@
         background: #fef2f2;
       }
 
+      /* === JARAK KONTEN DI BAWAH NAVBAR === */
+      .lk-main {
+        padding-top: 24px;
+        padding-bottom: 48px;
+      }
+
+      .form-page,
+      .order-page,
+      .pesanan-page {
+        max-width: 1040px !important;
+        margin: 0 auto !important;
+        padding: 8px 24px 40px !important;
+        min-height: auto !important;
+      }
+
       /* === DASHBOARD OPSI 2 === */
       .lk-dashboard {
         max-width: 1040px;
         margin: 0 auto;
-        padding: 28px 24px 56px;
+        padding: 4px 24px 48px;
         display: flex;
         flex-direction: column;
         gap: 20px;
       }
 
-      /* Hero Banner */
       .lk-welcome {
         position: relative;
         overflow: hidden;
@@ -247,7 +267,6 @@
         opacity: 0.95;
       }
 
-      /* 3 Kartu Statistik */
       .lk-stats-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -285,20 +304,9 @@
         flex-shrink: 0;
       }
 
-      .lk-stat-icon.blue {
-        background: #e0f2fe;
-        color: #0284c7;
-      }
-
-      .lk-stat-icon.teal {
-        background: #ccfbf1;
-        color: #0d9488;
-      }
-
-      .lk-stat-icon.amber {
-        background: #fef3c7;
-        color: #b45309;
-      }
+      .lk-stat-icon.blue { background: #e0f2fe; color: #0284c7; }
+      .lk-stat-icon.teal { background: #ccfbf1; color: #0d9488; }
+      .lk-stat-icon.amber { background: #fef3c7; color: #b45309; }
 
       .lk-stat-body {
         display: flex;
@@ -320,7 +328,6 @@
         font-variant-numeric: tabular-nums;
       }
 
-      /* Grid 5 Kartu Menu */
       .lk-menu-grid {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -360,30 +367,11 @@
         margin-bottom: 12px;
       }
 
-      .lk-menu-icon.blue {
-        background: #e0f2fe;
-        color: #0284c7;
-      }
-
-      .lk-menu-icon.teal {
-        background: #ccfbf1;
-        color: #0d9488;
-      }
-
-      .lk-menu-icon.amber {
-        background: #fef3c7;
-        color: #b45309;
-      }
-
-      .lk-menu-icon.sky {
-        background: #dbeafe;
-        color: #1d4ed8;
-      }
-
-      .lk-menu-icon.indigo {
-        background: #ede9fe;
-        color: #6d28d9;
-      }
+      .lk-menu-icon.blue { background: #e0f2fe; color: #0284c7; }
+      .lk-menu-icon.teal { background: #ccfbf1; color: #0d9488; }
+      .lk-menu-icon.amber { background: #fef3c7; color: #b45309; }
+      .lk-menu-icon.sky { background: #dbeafe; color: #1d4ed8; }
+      .lk-menu-icon.indigo { background: #ede9fe; color: #6d28d9; }
 
       .lk-menu-card h3 {
         margin: 0 0 6px;
@@ -406,7 +394,6 @@
         color: var(--primary);
       }
 
-      /* Daftar Layanan Card */
       .lk-services-card {
         padding: 22px 26px;
         border-radius: 20px;
@@ -528,7 +515,7 @@
         background: #bae6fd;
       }
 
-      /* === GAYA HALAMAN LAIN (LOGIN, FORM, PESANAN, LAYANAN, PELANGGAN) === */
+      /* === PERBAIKAN HALAMAN DATA LAYANAN, FORM, PESANAN, PELANGGAN === */
       .npm-info {
         display: inline-block;
         background: rgba(255, 255, 255, 0.85) !important;
@@ -541,6 +528,24 @@
         color: var(--text-muted) !important;
       }
 
+      .pesanan-heading {
+        text-align: center;
+        margin: 0 auto 24px !important;
+      }
+
+      .pesanan-heading h1 {
+        margin: 0 0 6px !important;
+        font-size: 1.85rem !important;
+        color: var(--text-main) !important;
+        font-weight: 800;
+      }
+
+      .pesanan-heading p {
+        margin: 0 !important;
+        color: var(--text-muted) !important;
+        font-size: 0.96rem;
+      }
+
       .form-card,
       .pesanan-card,
       .auth-card,
@@ -551,32 +556,68 @@
         border: 1px solid var(--border-soft) !important;
         border-radius: 22px !important;
         box-shadow: var(--shadow-soft) !important;
-        padding: 28px !important;
+        padding: 28px 32px !important;
+        margin-bottom: 24px !important;
+        text-align: left !important;
       }
 
+      .form-card h1,
+      .form-card h2,
       .form-heading h1,
-      .pesanan-heading h1 {
+      .form-heading h2 {
+        margin: 0 0 6px !important;
+        text-align: left !important;
         color: var(--text-main) !important;
         font-weight: 800;
       }
 
-      .form-heading p,
-      .pesanan-heading p {
+      .form-card > p,
+      .form-heading p {
+        margin: 0 0 22px !important;
+        text-align: left !important;
         color: var(--text-muted) !important;
+        font-size: 0.92rem;
+      }
+
+      /* Susunan Form Rapi: Label di Atas, Input Lebar Penuh */
+      .form-card form {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        width: 100% !important;
+        align-items: stretch !important;
+      }
+
+      .form-group {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        text-align: left !important;
       }
 
       .form-group label {
+        display: block !important;
         color: var(--text-main) !important;
-        font-weight: 600;
+        font-weight: 700 !important;
+        font-size: 0.9rem !important;
+        margin: 0 !important;
+        text-align: left !important;
       }
 
       .form-group input,
       .form-group select {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
         background: #ffffff !important;
         border: 1.5px solid #cbd5e1 !important;
         border-radius: 12px !important;
-        padding: 11px 14px !important;
-        font-family: inherit;
+        padding: 12px 14px !important;
+        font-family: inherit !important;
+        font-size: 0.94rem !important;
         color: var(--text-main) !important;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
       }
@@ -602,13 +643,15 @@
 
       .submit-button,
       .order-button {
+        align-self: flex-start;
         background: linear-gradient(135deg, var(--primary), var(--teal)) !important;
         color: #ffffff !important;
         border: none !important;
         border-radius: 12px !important;
-        padding: 12px 22px !important;
+        padding: 12px 24px !important;
         font-family: inherit;
         font-weight: 700 !important;
+        font-size: 0.92rem !important;
         cursor: pointer;
         box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22);
         transition: transform 0.15s ease, opacity 0.2s ease;
@@ -683,16 +726,20 @@
       }
 
       /* === RESPONSIVE HP & TABLET === */
-      @media (max-width: 960px) {
+      @media (max-width: 1024px) {
+        .lk-navbar {
+          flex-wrap: wrap;
+          padding: 12px 16px;
+        }
+        .lk-nav-links {
+          flex-wrap: wrap;
+        }
         .lk-menu-grid {
           grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
 
       @media (max-width: 720px) {
-        .lk-navbar {
-          padding: 12px 16px;
-        }
         .lk-welcome {
           padding: 24px 20px;
         }
