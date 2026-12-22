@@ -67,6 +67,15 @@ function formatRupiah(nominal) {
   return `Rp ${new Intl.NumberFormat('id-ID').format(angka)}`
 }
 
+/* === PROTEKSI RUTE KHUSUS ADMIN === */
+function RequireAdmin() {
+  const { user } = useAuth()
+  if (user?.role !== 'admin') {
+    return <Navigate to="/" replace />
+  }
+  return <Outlet />
+}
+
 /* === IKON GARIS BERSIH (LINEART SVG) === */
 function WasherIcon({ size = 24 }) {
   return (
@@ -164,6 +173,7 @@ function HeroWasherArt() {
 
 function Home() {
   const auth = useAuth()
+  const isAdmin = auth?.user?.role === 'admin'
   const [stats, setStats] = useState({
     pelanggan: null,
     layanan: null,
@@ -182,19 +192,24 @@ function Home() {
         localStorage.getItem('authToken') ||
         ''
 
-      const [pelanggans, layanans, pesanans] = await Promise.all([
-        fetchFirstAvailable(['/api/pelanggan', '/pelanggan'], token),
-        fetchFirstAvailable(['/api/layanan', '/layanan'], token),
-        fetchFirstAvailable(['/api/laundry', '/laundry', '/api/pesanan', '/pesanan'], token),
-      ])
+      const layanans = await fetchFirstAvailable(['/api/layanan', '/layanan'], token)
+
+      if (isAdmin) {
+        const [pelanggans, pesanans] = await Promise.all([
+          fetchFirstAvailable(['/api/pelanggan', '/pelanggan'], token),
+          fetchFirstAvailable(['/api/laundry', '/laundry', '/api/pesanan', '/pesanan'], token),
+        ])
+
+        if (!active) return
+        setStats({
+          pelanggan: pelanggans.length,
+          layanan: layanans.length,
+          pesanan: pesanans.length,
+        })
+      }
 
       if (!active) return
-      setStats({
-        pelanggan: pelanggans.length,
-        layanan: layanans.length,
-        pesanan: pesanans.length,
-      })
-      setLayananList(layanans.slice(0, 5))
+      setLayananList(layanans.slice(0, 6))
       setLoading(false)
     }
 
@@ -202,102 +217,122 @@ function Home() {
     return () => {
       active = false
     }
-  }, [auth?.token])
+  }, [auth?.token, isAdmin])
 
   return (
     <div className="lk-dashboard">
       {/* Banner Selamat Datang */}
       <section className="lk-welcome">
         <div className="lk-welcome-copy">
-          <h1>Selamat Datang di LaundryKu! 👋</h1>
-          <p>Sistem Manajemen Laundry yang Mudah dan Praktis</p>
+          <h1>
+            {isAdmin
+              ? 'Selamat Datang di LaundryKu! 👋'
+              : `Selamat Datang, ${auth?.user?.nama || auth?.user?.name || 'Pelanggan'}! 👋`}
+          </h1>
+          <p>
+            {isAdmin
+              ? 'Sistem Manajemen Laundry yang Mudah dan Praktis'
+              : 'Pesan layanan laundry dengan mudah dan pantau pesanan Anda'}
+          </p>
         </div>
         <HeroWasherArt />
       </section>
 
-      {/* 3 Kartu Ringkasan Statistik */}
-      <section className="lk-stats-grid" aria-label="Ringkasan Data">
-        <Link to="/pelanggan" className="lk-stat-card">
-          <div className="lk-stat-icon blue">
-            <UserOutlineIcon size={24} />
-          </div>
-          <div className="lk-stat-body">
-            <span className="lk-stat-label">Pelanggan</span>
-            <strong className="lk-stat-value">
-              {loading ? '...' : stats.pelanggan ?? 0}
-            </strong>
-          </div>
-        </Link>
+      {/* 3 Kartu Ringkasan Statistik (Khusus Admin) */}
+      {isAdmin && (
+        <section className="lk-stats-grid" aria-label="Ringkasan Data">
+          <Link to="/pelanggan" className="lk-stat-card">
+            <div className="lk-stat-icon blue">
+              <UserOutlineIcon size={24} />
+            </div>
+            <div className="lk-stat-body">
+              <span className="lk-stat-label">Pelanggan</span>
+              <strong className="lk-stat-value">
+                {loading ? '...' : stats.pelanggan ?? 0}
+              </strong>
+            </div>
+          </Link>
 
-        <Link to="/layanan" className="lk-stat-card">
-          <div className="lk-stat-icon teal">
-            <WasherIcon size={24} />
-          </div>
-          <div className="lk-stat-body">
-            <span className="lk-stat-label">Layanan</span>
-            <strong className="lk-stat-value">
-              {loading ? '...' : stats.layanan ?? 0}
-            </strong>
-          </div>
-        </Link>
+          <Link to="/layanan" className="lk-stat-card">
+            <div className="lk-stat-icon teal">
+              <WasherIcon size={24} />
+            </div>
+            <div className="lk-stat-body">
+              <span className="lk-stat-label">Layanan</span>
+              <strong className="lk-stat-value">
+                {loading ? '...' : stats.layanan ?? 0}
+              </strong>
+            </div>
+          </Link>
 
-        <Link to="/pesanan" className="lk-stat-card">
-          <div className="lk-stat-icon amber">
-            <BasketIcon size={24} />
-          </div>
-          <div className="lk-stat-body">
-            <span className="lk-stat-label">Pesanan</span>
-            <strong className="lk-stat-value">
-              {loading ? '...' : stats.pesanan ?? 0}
-            </strong>
-          </div>
-        </Link>
-      </section>
+          <Link to="/pesanan" className="lk-stat-card">
+            <div className="lk-stat-icon amber">
+              <BasketIcon size={24} />
+            </div>
+            <div className="lk-stat-body">
+              <span className="lk-stat-label">Pesanan</span>
+              <strong className="lk-stat-value">
+                {loading ? '...' : stats.pesanan ?? 0}
+              </strong>
+            </div>
+          </Link>
+        </section>
+      )}
 
-      {/* Kartu Menu Utama */}
-      <section className="lk-menu-grid" aria-label="Menu Utama">
-        <Link to="/register" className="lk-menu-card">
-          <div className="lk-menu-icon blue">
-            <UserOutlineIcon size={24} />
-          </div>
-          <h3>Register Pelanggan</h3>
-          <p>Daftarkan pelanggan baru</p>
-          <span className="lk-menu-cta">Buka Halaman →</span>
-        </Link>
+      {/* Kartu Menu Utama (Disesuaikan dengan Role) */}
+      <section
+        className="lk-menu-grid"
+        aria-label="Menu Utama"
+        style={!isAdmin ? { gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' } : undefined}
+      >
+        {isAdmin && (
+          <Link to="/register" className="lk-menu-card">
+            <div className="lk-menu-icon blue">
+              <UserOutlineIcon size={24} />
+            </div>
+            <h3>Register Pelanggan</h3>
+            <p>Daftarkan pelanggan baru</p>
+            <span className="lk-menu-cta">Buka Halaman →</span>
+          </Link>
+        )}
 
         <Link to="/form-pesanan" className="lk-menu-card">
           <div className="lk-menu-icon teal">
             <WasherIcon size={24} />
           </div>
           <h3>Buat Pesanan</h3>
-          <p>Masukkan pesanan laundry</p>
+          <p>{isAdmin ? 'Masukkan pesanan laundry' : 'Buat pesanan laundry baru'}</p>
           <span className="lk-menu-cta">Buka Halaman →</span>
         </Link>
 
-        <Link to="/layanan" className="lk-menu-card">
-          <div className="lk-menu-icon amber">
-            <BasketIcon size={24} />
-          </div>
-          <h3>Data Layanan</h3>
-          <p>Kelola jenis layanan &amp; tarif</p>
-          <span className="lk-menu-cta">Buka Halaman →</span>
-        </Link>
+        {isAdmin && (
+          <Link to="/layanan" className="lk-menu-card">
+            <div className="lk-menu-icon amber">
+              <BasketIcon size={24} />
+            </div>
+            <h3>Data Layanan</h3>
+            <p>Kelola jenis layanan &amp; tarif</p>
+            <span className="lk-menu-cta">Buka Halaman →</span>
+          </Link>
+        )}
 
-        <Link to="/pelanggan" className="lk-menu-card">
-          <div className="lk-menu-icon sky">
-            <UsersOutlineIcon size={24} />
-          </div>
-          <h3>Data Pelanggan</h3>
-          <p>Lihat daftar pelanggan</p>
-          <span className="lk-menu-cta">Buka Halaman →</span>
-        </Link>
+        {isAdmin && (
+          <Link to="/pelanggan" className="lk-menu-card">
+            <div className="lk-menu-icon sky">
+              <UsersOutlineIcon size={24} />
+            </div>
+            <h3>Data Pelanggan</h3>
+            <p>Lihat daftar pelanggan</p>
+            <span className="lk-menu-cta">Buka Halaman →</span>
+          </Link>
+        )}
 
         <Link to="/pesanan" className="lk-menu-card">
           <div className="lk-menu-icon indigo">
             <ClipboardListIcon size={24} />
           </div>
-          <h3>Data Pesanan</h3>
-          <p>Lihat semua pesanan laundry</p>
+          <h3>{isAdmin ? 'Data Pesanan' : 'Pesanan Saya'}</h3>
+          <p>{isAdmin ? 'Lihat semua pesanan laundry' : 'Pantau riwayat pesanan Anda'}</p>
           <span className="lk-menu-cta">Buka Halaman →</span>
         </Link>
       </section>
@@ -306,16 +341,20 @@ function Home() {
       <section className="lk-services-card">
         <div className="lk-services-header">
           <h2>Daftar Layanan Laundry</h2>
-          <Link to="/layanan" className="lk-services-link">
-            Kelola Layanan →
-          </Link>
+          {isAdmin && (
+            <Link to="/layanan" className="lk-services-link">
+              Kelola Layanan →
+            </Link>
+          )}
         </div>
 
         {loading ? (
           <p className="lk-services-empty">Memuat daftar layanan...</p>
         ) : layananList.length === 0 ? (
           <p className="lk-services-empty">
-            Belum ada data layanan. Klik <strong>Kelola Layanan</strong> untuk menambahkan layanan baru.
+            {isAdmin
+              ? 'Belum ada data layanan. Klik Kelola Layanan untuk menambahkan layanan baru.'
+              : 'Belum ada layanan yang tersedia saat ini.'}
           </p>
         ) : (
           <div className="lk-services-list">
@@ -332,9 +371,11 @@ function Home() {
                     <span className="lk-service-price">{formatRupiah(harga)} / kg</span>
                   </div>
                   <div className="lk-service-actions">
-                    <Link to="/layanan" className="lk-btn-outline">
-                      Edit
-                    </Link>
+                    {isAdmin && (
+                      <Link to="/layanan" className="lk-btn-outline">
+                        Edit
+                      </Link>
+                    )}
                     <Link to="/form-pesanan" className="lk-btn-soft">
                       Pesan
                     </Link>
@@ -351,6 +392,7 @@ function Home() {
 
 function ApplicationLayout() {
   const { user, logout } = useAuth()
+  const isAdmin = user?.role === 'admin'
 
   return (
     <>
@@ -364,15 +406,15 @@ function ApplicationLayout() {
 
         <div className="lk-nav-links">
           <NavLink to="/" end>Beranda</NavLink>
-          <NavLink to="/register">Register</NavLink>
+          {isAdmin && <NavLink to="/register">Register</NavLink>}
           <NavLink to="/form-pesanan">Buat Pesanan</NavLink>
-          <NavLink to="/layanan">Layanan</NavLink>
-          <NavLink to="/pelanggan">Pelanggan</NavLink>
-          <NavLink to="/pesanan">Pesanan</NavLink>
+          {isAdmin && <NavLink to="/layanan">Layanan</NavLink>}
+          {isAdmin && <NavLink to="/pelanggan">Pelanggan</NavLink>}
+          <NavLink to="/pesanan">{isAdmin ? 'Pesanan' : 'Pesanan Saya'}</NavLink>
         </div>
 
         <div className="lk-nav-right">
-          {user?.role === 'admin' && <span className="lk-role-pill">Admin</span>}
+          <span className="lk-role-pill">{isAdmin ? 'Admin' : 'Pelanggan'}</span>
           <span className="lk-npm-pill">NPM: 2428240154</span>
           <button type="button" className="lk-logout-btn" onClick={logout}>
             Logout
@@ -397,11 +439,13 @@ function App() {
           <Route element={<RequireAuth />}>
             <Route path="/" element={<ApplicationLayout />}>
               <Route index element={<Home />} />
-              <Route path="pelanggan" element={<Pelanggan />} />
               <Route path="pesanan" element={<Pesanan />} />
-              <Route path="layanan" element={<Layanan />} />
-              <Route path="register" element={<Register />} />
               <Route path="form-pesanan" element={<FormPesanan />} />
+              <Route element={<RequireAdmin />}>
+                <Route path="pelanggan" element={<Pelanggan />} />
+                <Route path="layanan" element={<Layanan />} />
+                <Route path="register" element={<Register />} />
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
