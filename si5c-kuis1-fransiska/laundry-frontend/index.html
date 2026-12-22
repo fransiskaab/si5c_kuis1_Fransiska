@@ -1,10 +1,400 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>laundry-frontend</title>
+    <title>LaundryKu</title>
+
+    <!-- Font Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tema LaundryKu Opsi 2 (Fresh Bubble & Water Lineart) -->
+    <style>
+      :root {
+        --bg-sky: #f0f9ff;
+        --surface-glass: rgba(255, 255, 255, 0.88);
+        --surface-strong: rgba(255, 255, 255, 0.94);
+        --border-soft: #cfe8f7;
+        --primary: #0284c7;
+        --primary-dark: #0369a1;
+        --teal: #0d9488;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --shadow-soft: 0 10px 30px rgba(2, 132, 199, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        color: var(--text-main) !important;
+        background-color: var(--bg-sky) !important;
+        background-image:
+          linear-gradient(rgba(240, 249, 255, 0.35), rgba(240, 249, 255, 0.35)),
+          url('/bg-laundry.webp') !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-attachment: fixed !important;
+        background-repeat: no-repeat !important;
+        min-height: 100vh;
+      }
+
+      #root,
+      .dashboard,
+      .form-page,
+      .order-page,
+      .pesanan-page,
+      .auth-page,
+      .login-page {
+        background: transparent !important;
+      }
+
+      /* === NAVBAR === */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 28px !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-soft) !important;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
+      }
+
+      .navbar .brand {
+        color: var(--primary) !important;
+        font-weight: 800 !important;
+        font-size: 1.25rem !important;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+
+      .navbar .nav-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .navbar .nav-links a {
+        color: var(--text-muted) !important;
+        font-weight: 600 !important;
+        font-size: 0.92rem;
+        padding: 8px 12px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      .navbar .nav-links a:hover {
+        color: var(--primary) !important;
+        background: rgba(224, 242, 254, 0.75) !important;
+      }
+
+      .navbar .nav-links span {
+        background: #e0f2fe !important;
+        color: var(--primary) !important;
+        border: 1px solid #bae6fd;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 5px 12px;
+        border-radius: 999px;
+      }
+
+      .navbar .nav-links button {
+        background: #ffffff !important;
+        color: #dc2626 !important;
+        border: 1px solid #fecaca !important;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 7px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .navbar .nav-links button:hover {
+        background: #fef2f2 !important;
+      }
+
+      /* === INFO NPM === */
+      .npm-info {
+        max-width: 1100px;
+        margin: 14px auto 0 !important;
+        padding: 6px 16px !important;
+        text-align: right;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-muted) !important;
+        background: transparent !important;
+      }
+
+      /* === BERANDA / DASHBOARD === */
+      .dashboard {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 18px 24px 48px !important;
+      }
+
+      .welcome {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.92),
+          rgba(224, 242, 254, 0.85)
+        ) !important;
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-soft) !important;
+        border-radius: 22px !important;
+        padding: 32px 36px !important;
+        box-shadow: var(--shadow-soft) !important;
+        color: var(--text-main) !important;
+      }
+
+      .welcome h1 {
+        color: var(--text-main) !important;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+      }
+
+      .welcome p {
+        color: var(--text-muted) !important;
+        font-size: 1rem;
+        margin: 0;
+      }
+
+      .dashboard > h2 {
+        color: var(--text-main) !important;
+        font-weight: 700;
+        margin: 28px 0 16px;
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+      }
+
+      .menu-card {
+        background: var(--surface-glass) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-soft) !important;
+        border-radius: 18px !important;
+        padding: 24px 20px !important;
+        box-shadow: var(--shadow-soft) !important;
+        color: var(--text-main) !important;
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .menu-card:hover {
+        transform: translateY(-4px);
+        border-color: #7dd3fc !important;
+        box-shadow: 0 16px 34px rgba(2, 132, 199, 0.14) !important;
+      }
+
+      .menu-card span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #e0f2fe;
+        font-size: 1.5rem;
+        margin-bottom: 12px;
+      }
+
+      .menu-card.green span {
+        background: #ccfbf1;
+      }
+
+      .menu-card.orange span {
+        background: #fef3c7;
+      }
+
+      .menu-card.purple span {
+        background: #ede9fe;
+      }
+
+      .menu-card h3 {
+        color: var(--text-main) !important;
+        font-weight: 700;
+        margin: 6px 0;
+      }
+
+      .menu-card p {
+        color: var(--text-muted) !important;
+        font-size: 0.9rem;
+      }
+
+      .menu-card strong {
+        color: var(--primary) !important;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      /* === KARTU FORM, LOGIN & TABEL === */
+      .form-card,
+      .pesanan-card,
+      .auth-card,
+      .login-card {
+        background: var(--surface-strong) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-soft) !important;
+        border-radius: 22px !important;
+        box-shadow: var(--shadow-soft) !important;
+        padding: 28px !important;
+      }
+
+      .form-heading h1,
+      .pesanan-heading h1 {
+        color: var(--text-main) !important;
+        font-weight: 800;
+      }
+
+      .form-heading p,
+      .pesanan-heading p {
+        color: var(--text-muted) !important;
+      }
+
+      .form-group label {
+        color: var(--text-main) !important;
+        font-weight: 600;
+      }
+
+      .form-group input,
+      .form-group select {
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        padding: 11px 14px !important;
+        font-family: inherit;
+        color: var(--text-main) !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14) !important;
+      }
+
+      /* === RINGKASAN PEMBAYARAN === */
+      .price-summary {
+        background: rgba(240, 249, 255, 0.9) !important;
+        border: 1.5px dashed #7dd3fc !important;
+        border-radius: 16px !important;
+        padding: 20px !important;
+      }
+
+      .total-row strong {
+        color: var(--primary) !important;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* === TOMBOL UTAMA === */
+      .submit-button,
+      .order-button {
+        background: linear-gradient(135deg, var(--primary), var(--teal)) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 12px 22px !important;
+        font-family: inherit;
+        font-weight: 700 !important;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22);
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+
+      .submit-button:hover:not(:disabled),
+      .order-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        opacity: 0.95;
+      }
+
+      /* === TABEL MODERN === */
+      .pesanan-count {
+        background: #e0f2fe !important;
+        color: var(--primary) !important;
+        border: 1px solid #bae6fd;
+        border-radius: 999px !important;
+        padding: 6px 14px !important;
+        font-weight: 700 !important;
+      }
+
+      .pesanan-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .pesanan-table thead th {
+        background: #f0f9ff !important;
+        color: var(--text-muted) !important;
+        font-weight: 700;
+        border-bottom: 1.5px solid #dbeafe !important;
+      }
+
+      .pesanan-table tbody td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: var(--text-main);
+      }
+
+      .pesanan-table tbody tr:hover {
+        background: rgba(224, 242, 254, 0.45) !important;
+      }
+
+      .harga-pesanan {
+        color: var(--primary-dark) !important;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pesanan-table button {
+        background: #ffffff;
+        color: var(--text-main);
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.84rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .pesanan-table button:hover {
+        background: #f0f9ff;
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .success-message {
+        background: #ecfdf5 !important;
+        color: #047857 !important;
+        border: 1px solid #a7f3d0 !important;
+        border-radius: 12px !important;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
